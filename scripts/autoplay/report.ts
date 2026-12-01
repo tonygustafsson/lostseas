@@ -30,6 +30,7 @@ export const createReport = () => ({
   ventures: {} as Partial<Record<VentureId, { staked: number; paid: number }>>,
   quests: { offered: 0, accepted: 0, completed: 0, abandoned: 0 },
   loans: 0,
+  recruiting: { recruited: 0, fees: 0 },
   resets: [] as string[],
   blockedDepartures: {} as Record<string, number>,
   /** Broken rules, unexpected errors and exceptions: these are the bugs */
@@ -141,6 +142,7 @@ export const formatReport = (report: Report, seconds: number) => {
     section("Town", [
       `Quests: ${JSON.stringify(report.quests)}`,
       `Loans taken: ${report.loans}`,
+      `Sailors recruited: ${report.recruiting.recruited}, fees ${perGame(report.recruiting.fees)} gold per game`,
       `Departures blocked by: ${JSON.stringify(report.blockedDepartures)}`,
       `Resets (stuck games): ${report.resets.length}`,
       ...report.resets.slice(0, 10).map((reset) => `  ${reset}`),

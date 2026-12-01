@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
 import ShopItem from "@/components/location/Tavern/ShopItem"
+import { TOWNS } from "@/constants/locations"
 import { TAVERN_ITEMS } from "@/constants/tavern"
 
 import { player } from "../../fixtures"
@@ -8,6 +9,7 @@ import PlayerPreview from "../../PlayerPreview"
 
 type Args = {
   item: keyof typeof TAVERN_ITEMS
+  town: Town
   gold: number
   crew: number
   health: number
@@ -18,9 +20,17 @@ type Args = {
 const meta = {
   title: "game/Tavern/ShopItem",
   component: ShopItem,
-  args: { item: "pass-the-rum", gold: 2500, crew: 40, health: 85, mood: 75 },
+  args: {
+    item: "spirits",
+    town: "kingston",
+    gold: 2500,
+    crew: 40,
+    health: 85,
+    mood: 75,
+  },
   argTypes: {
     item: { control: "select", options: Object.keys(TAVERN_ITEMS) },
+    town: { control: "select", options: Object.keys(TOWNS) },
     gold: { control: { type: "number", min: 0 } },
     crew: { control: { type: "number", min: 0 } },
     health: { control: { type: "range", min: 0, max: 100 } },
@@ -33,15 +43,18 @@ const meta = {
       </div>
     ),
   ],
-  render: ({ item, gold, crew, health, mood }) => {
+  render: ({ item, town, gold, crew, health, mood }) => {
     const data = {
       ...player,
-      character: { ...player.character, location: "Tavern", gold },
+      character: { ...player.character, town, location: "Tavern", gold },
       crewMembers: { count: crew, health, mood },
     } satisfies Player
 
     return (
-      <PlayerPreview key={`${gold}-${crew}-${health}-${mood}`} data={data}>
+      <PlayerPreview
+        key={`${town}-${gold}-${crew}-${health}-${mood}`}
+        data={data}
+      >
         <ShopItem item={item} player={data} />
       </PlayerPreview>
     )

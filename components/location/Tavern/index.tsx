@@ -6,11 +6,11 @@ import TownNpc, { getFirstName, useTownNpcTalk } from "@/components/npc/TownNpc"
 import { useGetPlayer } from "@/hooks/queries/usePlayer"
 import { useTavern } from "@/hooks/queries/useTavern"
 
-import TavernBuy from "./Buy"
+import TavernBar from "./Bar"
 import TavernCards from "./Cards"
 import TavernEventDialog from "./TavernEventDialog"
 
-export type TavernTab = "buy" | "cards" | "talk"
+export type TavernTab = "bar" | "cards" | "talk"
 
 const Tavern = () => {
   const { data: player } = useGetPlayer()
@@ -26,7 +26,7 @@ const Tavern = () => {
   const npcTalk = useTownNpcTalk("tavern")
   const { npc, hasQuestBusiness } = npcTalk
 
-  const [tab, setTab] = useState<TavernTab>("buy")
+  const [tab, setTab] = useState<TavernTab>("bar")
 
   const handleAcceptNewCrewMembers = () => {
     acceptNewCrewMembers()
@@ -58,7 +58,7 @@ const Tavern = () => {
 
       <LocationNavigation
         items={[
-          { id: "buy", label: "Buy", icon: <Beer /> },
+          { id: "bar", label: "Bar", icon: <Beer /> },
           { id: "cards", label: "Play cards", icon: <Spade /> },
           ...(npc
             ? [
@@ -75,7 +75,7 @@ const Tavern = () => {
         setCurrentTab={setTab}
       />
 
-      {tab === "buy" && <TavernBuy />}
+      {tab === "bar" && <TavernBar />}
       {tab === "cards" && <TavernCards />}
       {tab === "talk" && <TownNpc talk={npcTalk} />}
     </>

@@ -15,7 +15,7 @@ const BUILDINGS = [
   },
   {
     name: "Tavern",
-    text: "Food and drink for the crew, sailors looking for work or a fight, and a game of cards.",
+    text: "Food and drink for the crew, now and then sailors to recruit, sailors looking for a fight, and a game of cards.",
   },
   {
     name: "Shipyard",

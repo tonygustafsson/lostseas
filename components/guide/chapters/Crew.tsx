@@ -92,6 +92,13 @@ const Crew = () => (
       off.
     </p>
 
+    <p>
+      Now and then sailors at the tavern are looking for a ship. Pay the signing
+      fee (older sailors ask for less) and you can recruit them one at a time or
+      all at once. Some visits nobody turns up, and once they are gone you have
+      to come back from sea before more do.
+    </p>
+
     <GuideTip>
       New recruits can push you over what your fleet can hold. Buy another ship
       or dismiss a few before you sail.

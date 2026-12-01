@@ -128,10 +128,9 @@ describe.each(["api", "optimistic update"] as const)(
   "tavern treatment: %s",
   (path) => {
     it.each([
-      ["serve-supper", 53, 100, 100],
-      ["smoke-tobacco", 55, 80, 120],
-      ["pour-the-wine", 57, 80, 200],
-      ["pass-the-rum", 60, 80, 280],
+      ["supper", 53, 100, 100],
+      ["wine", 55, 80, 140],
+      ["spirits", 60, 80, 280],
     ] as const)(
       "%s increases mood above 40 and charges for every crew member",
       async (item, expectedMood, expectedHealth, expectedPrice) => {
@@ -157,18 +156,17 @@ describe.each(["api", "optimistic update"] as const)(
       [94, 99],
       [95, 100],
       [96, 100],
-    ])("tobacco changes mood from %i to %i", async (mood, expectedMood) => {
-      const updated = await treatCrew(path, createPlayer(mood), "smoke-tobacco")
+    ])("wine changes mood from %i to %i", async (mood, expectedMood) => {
+      const updated = await treatCrew(path, createPlayer(mood), "wine")
 
       expect(updated.crewMembers.mood).toBe(expectedMood)
       expect(updated.crewMembers.health).toBe(80)
     })
 
     it.each([
-      ["serve-supper", 100],
-      ["smoke-tobacco", 100],
-      ["pour-the-wine", 100],
-      ["pass-the-rum", 100],
+      ["supper", 100],
+      ["wine", 100],
+      ["spirits", 100],
     ] as const)("%s caps mood at 100", async (item, expectedMood) => {
       const updated = await treatCrew(path, createPlayer(98), item)
 

@@ -4,7 +4,9 @@ import { POST as acceptNewCrewMembers } from "@/app/api/tavern/acceptNewCrewMemb
 import { POST as cards } from "@/app/api/tavern/cards/route"
 import { POST as fightSailors } from "@/app/api/tavern/fightSailors/route"
 import { POST as ignoreSailors } from "@/app/api/tavern/ignoreSailors/route"
+import { POST as recruit } from "@/app/api/tavern/recruit/route"
 import { POST as treatCrew } from "@/app/api/tavern/treat-crew/route"
+import { CHARACTERS } from "@/constants/characters"
 import { patchDeep } from "@/utils/patchDeep"
 
 import { createTestPlayer } from "../helpers/createTestPlayer"
@@ -38,13 +40,20 @@ const request = (body: unknown) =>
 const tavernPlayer = (isHostile: boolean) =>
   createTestPlayer({
     character: { location: "Tavern", gold: 10_000 },
-    locationStates: { tavern: { visited: true, noOfSailors: 3, isHostile } },
+    locationStates: {
+      tavern: {
+        visited: true,
+        noOfSailors: 3,
+        isHostile,
+        recruitCandidates: [CHARACTERS[1].id],
+      },
+    },
   })
 
 const routes = [
   {
     name: "treat-crew",
-    call: () => treatCrew(request({ item: "serve-supper" })),
+    call: () => treatCrew(request({ item: "supper" })),
     isHostile: false,
     fields: ["item", "newMood", "newHealth", "totalPrice"],
   },
@@ -65,6 +74,12 @@ const routes = [
     call: () => ignoreSailors(),
     isHostile: true,
     fields: ["numberOfSailors"],
+  },
+  {
+    name: "recruit",
+    call: () => recruit(request({ characterIds: [CHARACTERS[1].id] })),
+    isHostile: false,
+    fields: ["fee", "recruited"],
   },
   {
     name: "cards",

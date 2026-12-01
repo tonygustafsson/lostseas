@@ -70,10 +70,9 @@ const MerchandiseIcon = ({ item, size = "md", className = "" }: Props) => {
     case "theriac-draught":
       return <GiHoneyJar className={iconClass} />
     case "tobacco":
-    case "smoke-tobacco":
       return <GiSmokingPipe className={iconClass} />
     case "rum":
-    case "pass-the-rum":
+    case "spirits":
       return <GiBrandyBottle className={iconClass} />
     case "sugar":
       return <GiSugarCane className={iconClass} />
@@ -83,9 +82,9 @@ const MerchandiseIcon = ({ item, size = "md", className = "" }: Props) => {
       return <GiTeapotLeaves className={iconClass} />
     case "cotton":
       return <GiCottonFlower className={iconClass} />
-    case "serve-supper":
+    case "supper":
       return <GiMeat className={iconClass} />
-    case "pour-the-wine":
+    case "wine":
       return <GiWineBottle className={iconClass} />
     case "cannons":
       return <GiPirateCannon className={iconClass} />

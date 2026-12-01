@@ -1,8 +1,9 @@
+import { CHARACTERS } from "@/constants/characters"
 import { CARDS_PERCENTAGE_VALUES, TAVERN_ITEMS } from "@/constants/tavern"
 import { increaseCrewMood } from "@/utils/crew"
 import { patchDeep } from "@/utils/patchDeep"
 import { getRandomInt } from "@/utils/random"
-import { canTreatCrew, getCardsBet } from "@/utils/tavern"
+import { canTreatCrew, getCardsBet, getRecruitFee } from "@/utils/tavern"
 
 import type { ActionResult, RandomInt } from "./types"
 
@@ -93,6 +94,61 @@ export const acceptSailors = (
       message: `Accepted ${numberOfSailors} new crew members.`,
     },
     data: { numberOfSailors, isHostile },
+  }
+}
+
+export const recruitSailor = (
+  player: Player,
+  { characterIds }: { characterIds: string[] }
+): ActionResult<{ fee: number; recruited: number }> => {
+  // Non-string ids fail the candidates check below
+  if (
+    !Array.isArray(characterIds) ||
+    characterIds.length === 0 ||
+    new Set(characterIds).size !== characterIds.length
+  ) {
+    return { error: "Not a valid sailor" }
+  }
+
+  if (player.character.location !== "Tavern") {
+    return { error: NOT_AT_TAVERN }
+  }
+
+  const candidates = player.locationStates?.tavern?.recruitCandidates ?? []
+
+  if (!characterIds.every((id) => candidates.includes(id))) {
+    return { error: "That sailor is not looking for work." }
+  }
+
+  // All or nothing, so a group never ends up half recruited
+  const fee = characterIds.reduce(
+    (total, id) =>
+      total + getRecruitFee(CHARACTERS.find((c) => c.id === id) ?? { age: 0 }),
+    0
+  )
+
+  if (player.character.gold < fee) {
+    return { error: "Not enough gold" }
+  }
+
+  const recruitCandidates = candidates.filter(
+    (id) => !characterIds.includes(id)
+  )
+
+  return {
+    player: patchDeep<Player>(player, {
+      character: { gold: player.character.gold - fee },
+      crewMembers: { count: player.crewMembers.count + characterIds.length },
+      locationStates: { tavern: { recruitCandidates } },
+    }),
+    log: {
+      type: "crew",
+      message:
+        characterIds.length === 1
+          ? `Recruited a sailor for ${fee} gold.`
+          : `Recruited ${characterIds.length} sailors for ${fee} gold.`,
+    },
+    data: { fee, recruited: characterIds.length },
   }
 }
 

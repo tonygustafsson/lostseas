@@ -8,7 +8,7 @@
 - Prefer existing project patterns, components, hooks, and utilities before introducing new abstractions.
 - When a task is complete, run linting and formatting.
 - Make the smallest change that meets the request, but suggest optimizations and abstractions if you see it would benefit the project.
-- Don't forget to create a Storybook story for new features, and see that all properties can be tested in the story.
+- Only create a Storybook story for small, focused components, and see that all properties can be tested in the story. Skip stories for large composed components like whole location screens.
 - The game is live and players must be able to continue their saved games. Keep changes to stored data backward compatible. Prefer migrating existing data in the database (Firebase). If that isn't practical, add a fallback when reading old data, like the defaults in `utils/db/getPlayer.ts`. Ask before deleting or renaming stored fields.
 - Never commit, stage, stash or push anything in GIT, that will always be handled by a human.
 - Avoid single lines without brackets, such as if (true) return, go for if (true) { return }.

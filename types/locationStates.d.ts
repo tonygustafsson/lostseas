@@ -7,6 +7,7 @@ type TavernState = {
   visited: true | undefined | null
   noOfSailors: number
   isHostile: boolean
+  recruitCandidates?: string[]
 }
 
 type SeaState = {

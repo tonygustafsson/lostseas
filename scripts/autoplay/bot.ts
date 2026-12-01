@@ -1,5 +1,6 @@
 import { createSeededRandom } from "@/__tests__/helpers/seededRandom"
 import { APOTHECARY_REMEDIES, type Remedy } from "@/constants/apothecary"
+import { CHARACTERS } from "@/constants/characters"
 import { NATIONS, TOWNS } from "@/constants/locations"
 import {
   BARTER_GOODS,
@@ -31,6 +32,7 @@ import { getRandomTown } from "@/utils/location"
 import { getNetWorth, getScore } from "@/utils/score"
 import { createNewShip } from "@/utils/ship"
 import type { TradeChange } from "@/utils/shop"
+import { getRecruitFee } from "@/utils/tavern"
 import { getNewTitle } from "@/utils/title"
 import { validateShipCrewRequirements } from "@/utils/validateCrew"
 
@@ -372,16 +374,50 @@ const visitTavern = (game: Game) => {
     }
   }
 
+  // Free sailors are taken first. Recruiting beyond the crew needed to sail only
+  // happens with spare gold, so it never forces loans.
+  while (game.player.crewMembers.count < getWantedCrew(game)) {
+    const { minCrew } = validateShipCrewRequirements(game.player.ships)
+
+    const [characterId] =
+      game.player.locationStates?.tavern?.recruitCandidates ?? []
+    const sailor = CHARACTERS.find((c) => c.id === characterId)
+
+    if (!sailor) {
+      break
+    }
+
+    const fee = getRecruitFee(sailor)
+
+    if (game.player.crewMembers.count >= minCrew && spareGold(game) < fee) {
+      break
+    }
+
+    raiseGold(game, fee)
+    goTo(game, "Tavern")
+
+    const recruited = act(game, "tavern:recruitSailor", (player) =>
+      tavern.recruitSailor(player, { characterIds: [characterId] })
+    )
+
+    if (!recruited) {
+      break
+    }
+
+    game.report.recruiting.recruited++
+    game.report.recruiting.fees += recruited.data.fee
+  }
+
   if (game.player.crewMembers.health < 60) {
     act(game, "tavern:treatCrew", (player) =>
-      tavern.treatCrew(player, { item: "serve-supper" })
+      tavern.treatCrew(player, { item: "supper" })
     )
   }
 
-  // Tobacco lifts the most mood per gold
+  // Wine is the cheapest round that lifts the mood
   if (game.player.crewMembers.mood < 40) {
     act(game, "tavern:treatCrew", (player) =>
-      tavern.treatCrew(player, { item: "smoke-tobacco" })
+      tavern.treatCrew(player, { item: "wine" })
     )
   }
 
@@ -773,7 +809,7 @@ const fixBlockers = (
   if (blockers.includes("ANGRY_CREW") || blockers.includes("CREW_IS_ILL")) {
     raiseGold(
       game,
-      game.player.crewMembers.count * TAVERN_ITEMS["serve-supper"].price,
+      game.player.crewMembers.count * TAVERN_ITEMS["supper"].price,
       { borrow: true }
     )
     visitTavern(game)

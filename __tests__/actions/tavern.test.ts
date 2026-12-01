@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest"
 
+import { CHARACTERS } from "@/constants/characters"
 import { CARDS_PERCENTAGE_VALUES, TAVERN_ITEMS } from "@/constants/tavern"
 import {
   acceptSailors,
   fightSailors,
   ignoreSailors,
   playCards,
+  recruitSailor,
   type TavernItem,
   treatCrew,
 } from "@/utils/actions/tavern"
 import type { ActionResult } from "@/utils/actions/types"
 import { patchDeep } from "@/utils/patchDeep"
+import { getRecruitFee } from "@/utils/tavern"
 
 import { createTestPlayer, deepFreeze } from "../helpers/createTestPlayer"
 import { createSeededRandom } from "../helpers/seededRandom"
@@ -57,6 +60,29 @@ const expectError = (result: ActionResult, error: string) => {
   expect(result).toEqual({ error })
 }
 
+// Youngest, middle and oldest, so the three fees all differ
+const BY_AGE = [...CHARACTERS].sort((a, b) => a.age - b.age)
+const [YOUNG, MIDDLE, OLD] = [
+  BY_AGE[0],
+  BY_AGE[Math.floor(BY_AGE.length / 2)],
+  BY_AGE[BY_AGE.length - 1],
+]
+const CANDIDATES = [YOUNG.id, MIDDLE.id, OLD.id]
+const feeOf = (...ids: string[]) =>
+  ids.reduce(
+    (sum, id) => sum + getRecruitFee(CHARACTERS.find((c) => c.id === id)!),
+    0
+  )
+
+const withCandidates = (
+  recruitCandidates: string[],
+  overrides: DeepPartial<Player> = {}
+) =>
+  atTavern({
+    ...overrides,
+    locationStates: { tavern: { visited: true, recruitCandidates } },
+  })
+
 describe("treatCrew", () => {
   it.each(TAVERN_ITEM_KEYS)("%s charges every crew member", (item) => {
     const { price, healthIncrease, moodIncrease } = TAVERN_ITEMS[item]
@@ -92,7 +118,7 @@ describe("treatCrew", () => {
   it("can spend the last gold coin", () => {
     const player = atTavern({ character: { gold: 25 * 20 } })
 
-    const result = expectSuccess(treatCrew(player, { item: "serve-supper" }))
+    const result = expectSuccess(treatCrew(player, { item: "supper" }))
 
     expect(result.player.character.gold).toBe(0)
   })
@@ -107,7 +133,7 @@ describe("treatCrew", () => {
   it.each(OTHER_LOCATIONS)("rejects treating at the %s", (location) => {
     expectError(
       treatCrew(createTestPlayer({ character: { location } }), {
-        item: "serve-supper",
+        item: "supper",
       }),
       "You must be at Tavern to do this."
     )
@@ -136,16 +162,16 @@ describe("treatCrew", () => {
     const player = atTavern({ crewMembers: { health: 40, mood: 100 } })
 
     expectError(
-      treatCrew(player, { item: "pass-the-rum" }),
+      treatCrew(player, { item: "spirits" }),
       "Pass the rum would not improve your crew any further."
     )
-    expectSuccess(treatCrew(player, { item: "serve-supper" }))
+    expectSuccess(treatCrew(player, { item: "supper" }))
   })
 
   it("rejects treating with too little gold", () => {
     expectError(
       treatCrew(atTavern({ character: { gold: 25 * 20 - 1 } }), {
-        item: "serve-supper",
+        item: "supper",
       }),
       "Not enough gold"
     )
@@ -546,4 +572,156 @@ describe("random tavern play", () => {
       expect(succeededActions.size).toBe(5)
     }
   )
+})
+
+describe("recruitSailor", () => {
+  const recruit = (player: Player, ...characterIds: string[]) =>
+    recruitSailor(player, {
+      characterIds: characterIds.length ? characterIds : [CANDIDATES[1]],
+    })
+
+  it("recruits one sailor for the fee and removes exactly that candidate", () => {
+    const player = withCandidates(CANDIDATES, { crewMembers: { count: 20 } })
+    const result = expectSuccess(recruit(player))
+
+    expect(result.player.crewMembers.count).toBe(21)
+    expect(result.player.character.gold).toBe(10_000 - feeOf(CANDIDATES[1]))
+    expect(result.player.locationStates?.tavern?.recruitCandidates).toEqual([
+      CANDIDATES[0],
+      CANDIDATES[2],
+    ])
+    expect(result.data).toEqual({
+      fee: feeOf(CANDIDATES[1]),
+      recruited: 1,
+    })
+    expect(result.log?.type).toBe("crew")
+  })
+
+  it("recruits several sailors for the total fee and removes exactly those", () => {
+    const player = withCandidates(CANDIDATES, { crewMembers: { count: 20 } })
+    const result = expectSuccess(recruit(player, CANDIDATES[0], CANDIDATES[2]))
+
+    expect(result.player.crewMembers.count).toBe(22)
+    expect(result.player.character.gold).toBe(
+      10_000 - feeOf(CANDIDATES[0], CANDIDATES[2])
+    )
+    expect(result.player.locationStates?.tavern?.recruitCandidates).toEqual([
+      CANDIDATES[1],
+    ])
+    expect(result.data).toEqual({
+      fee: feeOf(CANDIDATES[0], CANDIDATES[2]),
+      recruited: 2,
+    })
+  })
+
+  it("allows recruiting over the fleet capacity", () => {
+    const player = withCandidates(CANDIDATES, { crewMembers: { count: 5000 } })
+
+    expect(expectSuccess(recruit(player)).player.crewMembers.count).toBe(5001)
+  })
+
+  it("leaves mood and health unchanged", () => {
+    const player = withCandidates(CANDIDATES)
+    const result = expectSuccess(recruit(player))
+
+    expect(result.player.crewMembers.mood).toBe(player.crewMembers.mood)
+    expect(result.player.crewMembers.health).toBe(player.crewMembers.health)
+  })
+
+  it("cannot recruit the same sailor twice", () => {
+    const first = expectSuccess(recruit(withCandidates(CANDIDATES)))
+
+    expectError(
+      recruit(deepFreeze(first.player)),
+      "That sailor is not looking for work."
+    )
+  })
+
+  it("rejects duplicate ids in one request", () => {
+    expectError(
+      recruit(withCandidates(CANDIDATES), CANDIDATES[0], CANDIDATES[0]),
+      "Not a valid sailor"
+    )
+  })
+
+  it("rejects an empty list", () => {
+    expectError(
+      recruitSailor(withCandidates(CANDIDATES), { characterIds: [] }),
+      "Not a valid sailor"
+    )
+  })
+
+  it("offers nobody on an old save without candidates", () => {
+    const player = atTavern({ locationStates: { tavern: { visited: true } } })
+
+    expectError(recruit(player), "That sailor is not looking for work.")
+  })
+
+  it("errors when not at the tavern", () => {
+    const player = patchDeep<Player>(withCandidates(CANDIDATES), {
+      character: { location: "Bank" },
+    })
+
+    expectError(recruit(player), "You must be at Tavern to do this.")
+  })
+
+  it("errors when one of the sailors is not a candidate", () => {
+    expectError(
+      recruit(withCandidates(CANDIDATES), CANDIDATES[0], "someone-else"),
+      "That sailor is not looking for work."
+    )
+  })
+
+  it.each([undefined, null, 5, {}, "anne-bonny"])(
+    "rejects the invalid input %s",
+    (ids) => {
+      expectError(
+        recruitSailor(withCandidates(CANDIDATES), {
+          characterIds: ids as never,
+        }),
+        "Not a valid sailor"
+      )
+    }
+  )
+
+  it("errors when the player cannot afford the fee", () => {
+    const player = withCandidates(CANDIDATES, {
+      character: { gold: feeOf(CANDIDATES[1]) - 1 },
+    })
+
+    expectError(recruit(player), "Not enough gold")
+  })
+
+  it("recruits all or nobody when the gold only covers some", () => {
+    const player = withCandidates(CANDIDATES, {
+      character: { gold: feeOf(CANDIDATES[0], CANDIDATES[1]) - 1 },
+    })
+
+    expectError(
+      recruit(player, CANDIDATES[0], CANDIDATES[1]),
+      "Not enough gold"
+    )
+  })
+
+  it("handles gold that covers the cheap sailor but not the expensive one", () => {
+    const gold = feeOf(OLD.id)
+    const player = withCandidates(CANDIDATES, { character: { gold } })
+
+    // Younger sailors ask for more, so only the old one is affordable
+    expectError(recruit(player, YOUNG.id), "Not enough gold")
+    expect(expectSuccess(recruit(player, OLD.id)).player.character.gold).toBe(0)
+    expectError(recruit(player, OLD.id, YOUNG.id), "Not enough gold")
+  })
+
+  it("charges the same total as the UI shows for everyone", () => {
+    const player = withCandidates(CANDIDATES)
+    const result = expectSuccess(recruit(player, ...CANDIDATES))
+
+    expect(result.data.fee).toBe(
+      CANDIDATES.reduce(
+        (sum, id) => sum + getRecruitFee(CHARACTERS.find((c) => c.id === id)!),
+        0
+      )
+    )
+  })
 })

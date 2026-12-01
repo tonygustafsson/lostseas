@@ -11,7 +11,7 @@ export type ColorUsage = {
   files: Record<string, number>
 }
 
-export const scannedAt = "2026-11-26"
+export const scannedAt = "2026-12-01"
 
 // Opacity applied to whole elements (opacity-* classes and inline styles)
 // prettier-ignore
@@ -27,7 +27,7 @@ export const elementOpacity: Record<string, number> = {
   "85": 1,
   "90": 1,
   "95": 1,
-  "100": 8
+  "100": 7
 }
 
 // prettier-ignore
@@ -37,7 +37,7 @@ export const colorUsage: ColorUsage[] = [
     "name": "gold",
     "token": "--color-gold",
     "css": "var(--color-gold)",
-    "count": 147,
+    "count": 150,
     "variants": {
       "/20": 5,
       "/10": 13,
@@ -51,8 +51,8 @@ export const colorUsage: ColorUsage[] = [
     },
     "utilities": {
       "border": 18,
-      "bg": 20,
-      "text": 78,
+      "bg": 21,
+      "text": 80,
       "var()": 2,
       "via": 14,
       "from": 4,
@@ -75,10 +75,11 @@ export const colorUsage: ColorUsage[] = [
       "components/drawer/drawerContent/Logs.tsx": 2,
       "components/drawer/drawerContent/Settings.tsx": 1,
       "components/drawer/drawerContent/Status.tsx": 2,
+      "components/DrawerPanel.tsx": 2,
       "components/game-ui/LocationScene/HarborScene.tsx": 4,
       "components/guide/GuideChapter.tsx": 3,
       "components/guide/GuideMenu.tsx": 1,
-      "components/Leaderboard.tsx": 1,
+      "components/LeaderboardItem.tsx": 1,
       "components/location/Bank/Balances.tsx": 1,
       "components/location/Bank/QuickAmounts.tsx": 2,
       "components/location/Bank/VentureCard.tsx": 5,
@@ -94,8 +95,9 @@ export const colorUsage: ColorUsage[] = [
       "components/location/Shop/ShopTradeItem.tsx": 2,
       "components/location/Shop/ShopTradeTotals.tsx": 2,
       "components/location/Tavern/Cards.tsx": 4,
+      "components/location/Tavern/ShopItem.tsx": 2,
       "components/location/Tavern/TavernEventDialog.tsx": 2,
-      "components/LocationNavigation.tsx": 8,
+      "components/LocationNavigation.tsx": 9,
       "components/LogBookEntry.tsx": 6,
       "components/Logo.tsx": 1,
       "components/Map/DestinationConfirm.tsx": 1,
@@ -106,7 +108,6 @@ export const colorUsage: ColorUsage[] = [
       "components/menu/MobileBottomNav.tsx": 7,
       "components/menu/MobileTopBar.tsx": 5,
       "components/menu/StatCard.tsx": 1,
-      "components/MerchandiseCard.tsx": 2,
       "components/MerchandiseIcon.tsx": 1,
       "components/npc/NpcPortraitCard.tsx": 7,
       "components/npc/TalkDialog.tsx": 2,
@@ -129,14 +130,14 @@ export const colorUsage: ColorUsage[] = [
     "name": "muted-foreground",
     "token": "--color-muted-foreground",
     "css": "var(--color-muted-foreground)",
-    "count": 124,
+    "count": 126,
     "variants": {
       "/10": 2,
       "/15": 2,
       "/25": 1
     },
     "utilities": {
-      "text": 119,
+      "text": 121,
       "bg": 4,
       "var()": 1
     },
@@ -161,7 +162,7 @@ export const colorUsage: ColorUsage[] = [
       "components/guide/chapters/Towns.tsx": 1,
       "components/guide/chapters/Trade.tsx": 2,
       "components/guide/GuideMenu.tsx": 2,
-      "components/Leaderboard.tsx": 2,
+      "components/LeaderboardItem.tsx": 2,
       "components/location/Bank/Balances.tsx": 2,
       "components/location/Bank/VentureCard.tsx": 3,
       "components/location/Market/index.tsx": 1,
@@ -182,6 +183,9 @@ export const colorUsage: ColorUsage[] = [
       "components/location/Shop/ShopTradeItem.tsx": 2,
       "components/location/Shop/ShopTradeTotals.tsx": 1,
       "components/location/Tavern/Cards.tsx": 3,
+      "components/location/Tavern/RecruitSailors.tsx": 1,
+      "components/location/Tavern/SailorCard.tsx": 1,
+      "components/location/Tavern/ShopItem.tsx": 1,
       "components/LocationNavigation.tsx": 2,
       "components/LogBookEntry.tsx": 6,
       "components/LoginForm.tsx": 1,
@@ -190,7 +194,6 @@ export const colorUsage: ColorUsage[] = [
       "components/menu/DayCard.tsx": 2,
       "components/menu/MenuCard.tsx": 1,
       "components/menu/StatCard.tsx": 1,
-      "components/MerchandiseCard.tsx": 1,
       "components/npc/NpcPortraitCard.tsx": 2,
       "components/npc/TalkDialog.tsx": 1,
       "components/quests/QuestCard.tsx": 2,
@@ -224,7 +227,7 @@ export const colorUsage: ColorUsage[] = [
     "name": "error",
     "token": "--color-error",
     "css": "var(--color-error)",
-    "count": 63,
+    "count": 64,
     "variants": {
       "/15": 2,
       "/40": 7,
@@ -235,7 +238,7 @@ export const colorUsage: ColorUsage[] = [
     },
     "utilities": {
       "bg": 16,
-      "text": 36,
+      "text": 37,
       "border": 7,
       "shadow": 1,
       "var()": 1,
@@ -259,6 +262,7 @@ export const colorUsage: ColorUsage[] = [
       "components/location/Shipyard/Ships.tsx": 1,
       "components/location/Shop/ShopTradeTotals.tsx": 2,
       "components/location/Tavern/Cards.tsx": 3,
+      "components/location/Tavern/ShopItem.tsx": 1,
       "components/LogBookEntry.tsx": 1,
       "components/LoginForm.tsx": 3,
       "components/Map/DestinationConfirm.tsx": 2,
@@ -321,10 +325,10 @@ export const colorUsage: ColorUsage[] = [
       "components/location/Sea/LootPicker.tsx": 1,
       "components/location/Shipyard/OwnedShip.tsx": 1,
       "components/location/Shipyard/ShipForSale.tsx": 1,
+      "components/location/Tavern/ShopItem.tsx": 1,
       "components/LocationNavigation.tsx": 2,
       "components/Map/DestinationConfirm.tsx": 2,
       "components/Map/SeaMapTowns.tsx": 1,
-      "components/MerchandiseCard.tsx": 1,
       "components/Select.tsx": 1,
       "components/ships/ShipCard.tsx": 1,
       "components/StartPageScreen.tsx": 9,
@@ -422,7 +426,7 @@ export const colorUsage: ColorUsage[] = [
       "components/drawer/drawerContent/Fleet.tsx": 6,
       "components/game-ui/LocationScene/HarborScene.tsx": 1,
       "components/guide/GuideChapter.tsx": 2,
-      "components/Leaderboard.tsx": 1,
+      "components/LeaderboardItem.tsx": 1,
       "components/location/Bank/Balances.tsx": 1,
       "components/location/Bank/BankArea.tsx": 3,
       "components/location/Bank/QuickAmounts.tsx": 1,
@@ -433,12 +437,12 @@ export const colorUsage: ColorUsage[] = [
       "components/location/Shop/ShopTradeControls.tsx": 1,
       "components/location/Shop/ShopTradeSummary.tsx": 1,
       "components/location/Tavern/Cards.tsx": 1,
+      "components/location/Tavern/ShopItem.tsx": 2,
       "components/LocationNavigation.tsx": 1,
       "components/LogBookEntry.tsx": 1,
       "components/Map/TownPicker.tsx": 1,
       "components/Map/ZoomControl.tsx": 1,
       "components/menu/MenuCard.tsx": 2,
-      "components/MerchandiseCard.tsx": 2,
       "components/MerchandiseCrate.tsx": 1,
       "components/npc/NpcPortraitCard.tsx": 1,
       "components/Select.tsx": 1,
@@ -473,6 +477,7 @@ export const colorUsage: ColorUsage[] = [
       "components/guide/GuideMenu.tsx": 1,
       "components/location/Bank/VentureCard.tsx": 1,
       "components/location/Shipyard/ShipForSale.tsx": 1,
+      "components/location/Tavern/ShopItem.tsx": 1,
       "components/location/Tavern/TavernEventDialog.tsx": 2,
       "components/LocationNavigation.tsx": 7,
       "components/Logo.tsx": 1,
@@ -480,7 +485,6 @@ export const colorUsage: ColorUsage[] = [
       "components/menu/DesktopMenu.tsx": 5,
       "components/menu/MobileBottomNav.tsx": 2,
       "components/menu/MobileTopBar.tsx": 5,
-      "components/MerchandiseCard.tsx": 1,
       "components/npc/NpcPortraitCard.tsx": 7,
       "components/StartPageScreen.tsx": 1,
       "components/ui/accordion.tsx": 1,
@@ -566,7 +570,7 @@ export const colorUsage: ColorUsage[] = [
       "components/guide/GuideChapter.tsx": 3,
       "components/guide/GuideMenu.tsx": 2,
       "components/guide/GuideTip.tsx": 1,
-      "components/Leaderboard.tsx": 1,
+      "components/LeaderboardItem.tsx": 1,
       "components/location/Bank/Balances.tsx": 1,
       "components/location/Bank/BankArea.tsx": 1,
       "components/location/Sea/JourneyProgress.tsx": 2,
@@ -603,16 +607,16 @@ export const colorUsage: ColorUsage[] = [
       "components/crew/CrewQuantity.tsx": 1,
       "components/drawer/drawerContent/Logs.tsx": 1,
       "components/DrawerBottom.tsx": 1,
-      "components/DrawerPanel.tsx": 1,
       "components/game-ui/LocationScene/BuildingScene.tsx": 1,
       "components/guide/chapters/Towns.tsx": 1,
       "components/guide/GuideChapter.tsx": 1,
       "components/guide/GuideNavigation.tsx": 2,
-      "components/Leaderboard.tsx": 1,
+      "components/LeaderboardItem.tsx": 1,
       "components/location/Sea/BattleContent.tsx": 1,
       "components/location/Sea/ShipMeetingContent.tsx": 1,
       "components/location/Shop/ShopTradeControls.tsx": 1,
       "components/location/Tavern/Cards.tsx": 1,
+      "components/location/Tavern/SailorCard.tsx": 1,
       "components/LocationNavigation.tsx": 1,
       "components/LogBookEntry.tsx": 1,
       "components/Map/TownPicker.tsx": 1,
@@ -650,7 +654,7 @@ export const colorUsage: ColorUsage[] = [
       "components/charts/HoldChart.tsx": 1,
       "components/crew/CrewAction.tsx": 2,
       "components/drawer/drawerContent/Status.tsx": 1,
-      "components/Leaderboard.tsx": 1,
+      "components/LeaderboardItem.tsx": 1,
       "components/location/Bank/Balances.tsx": 1,
       "components/location/Bank/BankArea.tsx": 1,
       "components/location/Sea/BattleContent.tsx": 1,
@@ -903,7 +907,7 @@ export const colorUsage: ColorUsage[] = [
     "name": "info",
     "token": "--color-info",
     "css": "var(--color-info)",
-    "count": 15,
+    "count": 14,
     "variants": {
       "/30": 2,
       "/10": 3,
@@ -912,13 +916,12 @@ export const colorUsage: ColorUsage[] = [
     },
     "utilities": {
       "border": 2,
-      "bg": 7,
+      "bg": 6,
       "text": 4,
       "ring": 2
     },
     "files": {
       "components/guide/GuideTip.tsx": 3,
-      "components/LocationNavigation.tsx": 1,
       "components/npc/NpcCard.tsx": 2,
       "components/ui/button.tsx": 8,
       "components/ui/sonner.tsx": 1

@@ -81,7 +81,7 @@ export const useTavern = () => {
     onSuccess: (response, { item }, context) => {
       const { updatedPlayer, error, newMood, newHealth, totalPrice } =
         response?.data
-      const action = TAVERN_ITEMS[item].label.toLowerCase()
+      const action = TAVERN_ITEMS[item].action.toLowerCase()
 
       if (error) {
         handleError(`Could not ${action}`, error, context?.previous)
@@ -102,7 +102,7 @@ export const useTavern = () => {
     },
     onError: (err: any, { item }, context: any) => {
       handleError(
-        `Could not ${TAVERN_ITEMS[item].label.toLowerCase()}`,
+        `Could not ${TAVERN_ITEMS[item].action.toLowerCase()}`,
         err,
         context?.previous
       )
@@ -193,6 +193,38 @@ export const useTavern = () => {
   const fightData = fight.data?.data
   const fightResult: TavernFightResult | undefined =
     fightData && !fightData.error ? fightData : undefined
+
+  // No optimistic update, the candidates and fee are decided by the server
+  const { mutate: recruitSailor, isPending: isRecruitingSailor } = useMutation({
+    mutationFn: (data: { characterIds: string[] }) =>
+      apiRequest("/api/tavern/recruit", data, "POST"),
+    onSuccess: (response) => {
+      const { updatedPlayer, error, fee, recruited } = response?.data
+
+      if (error) {
+        handleError("Could not recruit sailor", error, undefined)
+        return
+      }
+
+      if (updatedPlayer) {
+        queryClient.setQueryData([PLAYER_QUERY_KEY], updatedPlayer)
+      }
+
+      setToast({
+        title:
+          recruited === 1
+            ? "You recruited a new sailor"
+            : `You recruited ${recruited} new sailors`,
+        message: `It cost you ${formatGold(fee)} and they joined your crew`,
+        variant: "success",
+      })
+
+      playSoundEffect("victory")
+    },
+    onError: (err: any) => {
+      handleError("Could not recruit sailor", err, undefined)
+    },
+  })
 
   const { mutate: ignoreSailors, isPending: isIgnoringSailors } = useMutation({
     mutationFn: () =>
@@ -300,6 +332,8 @@ export const useTavern = () => {
     isFightingSailors: fight.isPending,
     fightResult,
     dismissFightResult: fight.reset,
+    recruitSailor,
+    isRecruitingSailor,
     ignoreSailors,
     isIgnoringSailors,
     playCards,

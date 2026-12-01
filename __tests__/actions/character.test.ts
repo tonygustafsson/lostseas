@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import { MERCHANDISE } from "@/constants/merchandise"
+import { RECRUIT_POOL_MAX, RECRUIT_POOL_MIN } from "@/constants/tavern"
 import { moveToLocation } from "@/utils/actions/character"
 import type { ActionResult } from "@/utils/actions/types"
+import { patchDeep } from "@/utils/patchDeep"
 
 import { createTestPlayer, deepFreeze } from "../helpers/createTestPlayer"
 import { createSeededRandom } from "../helpers/seededRandom"
@@ -22,6 +24,18 @@ const fixedRandom = (...values: number[]) => {
   let index = 0
 
   return () => values[index++]
+}
+
+/**
+ * Plays the given numbers first, then falls back to seeded rolls, so the
+ * shuffle of the recruit candidates gets values too.
+ */
+const scriptedRandom = (...values: number[]) => {
+  const seeded = createSeededRandom(7)
+  let index = 0
+
+  return (min: number, max: number) =>
+    index < values.length ? values[index++] : seeded.int(min, max)
 }
 
 const expectSuccess = <T extends object>(result: ActionResult<T>) => {
@@ -163,48 +177,137 @@ describe("moveToLocation", () => {
         moveToLocation(
           createTestPlayer({ crewMembers: { count } }),
           { location: "Tavern" },
-          fixedRandom(2, 25, 4)
+          scriptedRandom(2, 25, 4, 5)
         )
       ).player.locationStates?.tavern
 
     expect(visit(0)).toEqual(visit(1))
   })
 
+  it("still rolls sailors for recruit when the player has no town", () => {
+    const player = createTestPlayer({ character: { town: null } })
+
+    const result = expectSuccess(
+      moveToLocation(player, { location: "Tavern" }, scriptedRandom(1, 2))
+    )
+    const candidates = result.player.locationStates?.tavern?.recruitCandidates
+
+    expect(Array.isArray(candidates)).toBe(true)
+    expect(candidates?.length).toBeLessThanOrEqual(RECRUIT_POOL_MAX)
+  })
+
   describe("first tavern visit", () => {
     it("finds no sailors half of the time", () => {
       const result = expectSuccess(
-        moveToLocation(createTestPlayer(), { location: "Tavern" }, () => 1)
+        moveToLocation(
+          createTestPlayer(),
+          { location: "Tavern" },
+          scriptedRandom(1, RECRUIT_POOL_MIN)
+        )
       )
 
       expect(result.player.locationStates?.tavern).toEqual({
         visited: true,
         noOfSailors: 0,
         isHostile: false,
+        recruitCandidates: expect.any(Array),
       })
+      expect(
+        result.player.locationStates?.tavern?.recruitCandidates
+      ).toHaveLength(RECRUIT_POOL_MIN)
+    })
+
+    it("rolls the number of sailors for recruit between the minimum and maximum", () => {
+      const calls: number[][] = []
+      const random = createSeededRandom(3)
+
+      for (let run = 0; run < 50; run++) {
+        const result = expectSuccess(
+          moveToLocation(
+            createTestPlayer(),
+            { location: "Tavern" },
+            (min, max) => {
+              calls.push([min, max])
+
+              return random.int(min, max)
+            }
+          )
+        )
+        const candidates =
+          result.player.locationStates?.tavern?.recruitCandidates ?? []
+
+        expect(candidates.length).toBeGreaterThanOrEqual(RECRUIT_POOL_MIN)
+        expect(candidates.length).toBeLessThanOrEqual(RECRUIT_POOL_MAX)
+      }
+
+      expect(calls).toContainEqual([RECRUIT_POOL_MIN, RECRUIT_POOL_MAX])
+    })
+
+    it("never offers the own character twice or more than the maximum", () => {
+      const random = createSeededRandom(11)
+
+      for (let run = 0; run < 100; run++) {
+        const result = expectSuccess(
+          moveToLocation(createTestPlayer(), { location: "Tavern" }, random.int)
+        )
+        const candidates =
+          result.player.locationStates?.tavern?.recruitCandidates ?? []
+
+        expect(candidates).not.toContain("mateo-salazar")
+        expect(new Set(candidates).size).toBe(candidates.length)
+        expect(candidates.length).toBeLessThanOrEqual(RECRUIT_POOL_MAX)
+      }
+    })
+
+    it("saves the same candidates for the whole stay", () => {
+      const first = expectSuccess(
+        moveToLocation(createTestPlayer(), { location: "Tavern" })
+      )
+      const back = expectSuccess(
+        moveToLocation(
+          patchDeep<Player>(first.player, { character: { location: "Shop" } }),
+          { location: "Tavern" },
+          () => {
+            throw new Error("Should not roll again")
+          }
+        )
+      )
+
+      expect(back.player.locationStates?.tavern?.recruitCandidates).toEqual(
+        first.player.locationStates?.tavern?.recruitCandidates
+      )
     })
 
     it.each([
       // No crew works like a crew of one, and at least one sailor turns up
-      { count: 0, rolls: [2, 25, 4], sailors: 1 },
-      { count: 1, rolls: [2, 25, 4], sailors: 1 },
-      { count: 2, rolls: [2, 10, 4], sailors: 1 },
-      { count: 10, rolls: [2, 20, 4], sailors: 2 },
-      { count: 20, rolls: [2, 10, 4], sailors: 2 },
-      { count: 50, rolls: [2, 10, 4], sailors: 5 },
+      { count: 0, rolls: [2, 25, 4, 3], sailors: 1 },
+      { count: 1, rolls: [2, 25, 4, 3], sailors: 1 },
+      { count: 2, rolls: [2, 10, 4, 3], sailors: 1 },
+      { count: 10, rolls: [2, 20, 4, 3], sailors: 2 },
+      { count: 20, rolls: [2, 10, 4, 3], sailors: 2 },
+      { count: 50, rolls: [2, 10, 4, 3], sailors: 5 },
     ])(
       "with $count crew and rolls $rolls, $sailors sailors show up",
       ({ count, rolls, sailors }) => {
         const player = createTestPlayer({ crewMembers: { count } })
 
         const result = expectSuccess(
-          moveToLocation(player, { location: "Tavern" }, fixedRandom(...rolls))
+          moveToLocation(
+            player,
+            { location: "Tavern" },
+            scriptedRandom(...rolls)
+          )
         )
 
         expect(result.player.locationStates?.tavern).toEqual({
           visited: true,
           noOfSailors: sailors,
           isHostile: false,
+          recruitCandidates: expect.any(Array),
         })
+        expect(
+          result.player.locationStates?.tavern?.recruitCandidates
+        ).toHaveLength(3)
       }
     )
 
@@ -214,7 +317,7 @@ describe("moveToLocation", () => {
           moveToLocation(
             createTestPlayer(),
             { location: "Tavern" },
-            fixedRandom(2, 10, roll)
+            scriptedRandom(2, 10, roll, 3)
           )
         )
 
