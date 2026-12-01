@@ -130,7 +130,7 @@ const StopButton = ({ playing, onStop }: StopButtonProps) => (
   </Button>
 )
 
-const SoundBoard = () => {
+const Sounds = () => {
   const music = useChannel(MUSIC_VOLUME)
   const ambience = useChannel(AMBIENCE_VOLUME, true)
 
@@ -193,4 +193,4 @@ const SoundBoard = () => {
   )
 }
 
-export default SoundBoard
+export default Sounds

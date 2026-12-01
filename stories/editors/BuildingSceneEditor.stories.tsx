@@ -32,7 +32,7 @@ type Args = {
 // constants/buildings/fires.json, so it only works in Storybook started
 // locally.
 const meta = {
-  title: "Ambience editors/Building",
+  title: "Editors/Building",
   parameters: { layout: "fullscreen" },
   args: {
     town: "nassau",

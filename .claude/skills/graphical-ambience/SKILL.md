@@ -80,8 +80,8 @@ Treat them as a first draft. Sky, hills and sea are all blue, so some sea is
 missing (the left window of the Fort-Louis city hall) and a bit of coast can
 slip in. Fix those in the editor. For a new building, draw them by hand.
 
-Edit all of it in the `Ambience editors/Building` story
-(`stories/ambience-editors/BuildingSceneEditor.tsx`), tabs Fires, Water and
+Edit all of it in the `Editors/Building` story
+(`stories/editors/BuildingSceneEditor.tsx`), tabs Fires, Water and
 Sky. Fires: click or drag to place, drag to move, drag the edge to resize.
 Water and sky: click corners, click the first one to close, drag a corner or
 the inside to move, double-click an edge of the selected polygon to add a
@@ -208,8 +208,8 @@ uniform list), as with the walkers.
 
 ## The mask editor
 
-Storybook story `Ambience editors/Harbor`
-(`stories/ambience-editors/TownMaskEditor.tsx`), on http://localhost:6010 after
+Storybook story `Editors/Harbor`
+(`stories/editors/TownMaskEditor.tsx`), on http://localhost:6010 after
 `npm run storybook`. Pick a town, variant and weather and see the real shader
 with the unsaved data, so people and flags move as they will in the game.
 

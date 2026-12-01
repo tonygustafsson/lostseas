@@ -22,7 +22,7 @@ type Args = {
 // harbour pictures. Saving writes the data in constants/harbor and the flag
 // mask picture, so it only works in Storybook started locally.
 const meta = {
-  title: "Ambience editors/Harbor",
+  title: "Editors/Harbor",
   parameters: { layout: "fullscreen" },
   args: {
     town: "kingston",

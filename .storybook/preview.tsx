@@ -40,7 +40,7 @@ const preview: Preview = {
           "components",
           "ui",
           "design",
-          "Ambience editors",
+          "Editors",
         ],
       },
     },

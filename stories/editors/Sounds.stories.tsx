@@ -1,19 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect } from "storybook/test"
 
-import SoundBoard from "./SoundBoard"
+import Sounds from "./Sounds"
 
 const meta = {
-  title: "components/Sound/SoundBoard",
-  component: SoundBoard,
+  title: "Editors/Sounds",
+  component: Sounds,
   parameters: { layout: "padded" },
-} satisfies Meta<typeof SoundBoard>
+} satisfies Meta<typeof Sounds>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  name: "SoundBoard",
+  name: "Sounds",
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Music")).toBeInTheDocument()
     await expect(canvas.getByText("Ambience")).toBeInTheDocument()
