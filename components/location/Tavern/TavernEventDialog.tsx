@@ -72,7 +72,7 @@ const TavernEventDialog = ({
       >
         <div className="pointer-events-none relative h-48 overflow-hidden rounded-lg select-none sm:h-56">
           <Image
-            src={`/img/cards/tavern/${isHostile || result ? "crew-fight" : "crew-joining"}.png`}
+            src={`/img/cards/tavern/${isHostile || result ? "sailors-fight" : "sailors-joining"}.png`}
             alt=""
             fill
             sizes="(min-width: 640px) 576px, 100vw"
@@ -80,7 +80,7 @@ const TavernEventDialog = ({
           />
         </div>
 
-        <DialogTitle className="from-gold-light via-gold to-gold-dark mt-6 bg-linear-to-b bg-clip-text px-0 font-bold text-transparent">
+        <DialogTitle className="from-gold-light via-gold to-gold-dark mt-6 justify-start bg-linear-to-b bg-clip-text px-0 text-left font-bold text-transparent">
           {title}
         </DialogTitle>
 
