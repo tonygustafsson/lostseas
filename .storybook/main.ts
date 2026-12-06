@@ -17,6 +17,33 @@ const config: StorybookConfig = {
         },
       },
     }),
+  storySorts: [
+    {
+      order: [
+        "game",
+        [
+          "Sea",
+          "Ship meetings",
+          "Harbor",
+          "BuildingScene",
+          "Shop",
+          "Tavern",
+          "Bank",
+          "City hall",
+          "Market",
+          "Shipyard",
+          "Menu",
+          "Drawers",
+          "Statistics",
+          "Guide",
+        ],
+        "components",
+        "ui",
+        "design",
+        "Editors",
+      ],
+    },
+  ],
 }
 
 export default config

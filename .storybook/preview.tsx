@@ -16,34 +16,6 @@ const preview: Preview = {
       matchers: { color: /^(backgroundColor|color)$/i, date: /Date$/i },
     },
     viewport: { options: INITIAL_VIEWPORTS },
-    options: {
-      storySort: {
-        // Game groups follow the order a player meets them, not the alphabet
-        order: [
-          "game",
-          [
-            "Sea",
-            "Ship meetings",
-            "Harbor",
-            "BuildingScene",
-            "Shop",
-            "Tavern",
-            "Bank",
-            "City hall",
-            "Market",
-            "Shipyard",
-            "Menu",
-            "Drawers",
-            "Statistics",
-            "Guide",
-          ],
-          "components",
-          "ui",
-          "design",
-          "Editors",
-        ],
-      },
-    },
   },
   beforeEach() {
     useDrawer.setState(useDrawer.getInitialState(), true)
