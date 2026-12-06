@@ -33,14 +33,14 @@ const ShipForSale = ({ type, problem, isBuying, onBuy }: Props) => {
           className="object-cover"
         />
 
-        <div className="to-card absolute inset-0 bg-linear-to-b from-transparent from-40%" />
+        <div className="via-card/70 to-card absolute inset-0 bg-linear-to-b from-transparent to-85%" />
 
         <p className="bg-background/80 text-gold absolute top-3 right-3 rounded-full border px-3 py-1 text-sm font-semibold tabular-nums backdrop-blur-sm">
           {formatGold(buy)}
         </p>
 
         <div className="absolute inset-x-4 bottom-3 flex flex-col gap-1">
-          <h3 className="text-parchment font-serif text-3xl font-bold">
+          <h3 className="text-parchment font-serif text-2xl font-bold">
             {type}
           </h3>
 

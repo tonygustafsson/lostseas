@@ -3,6 +3,7 @@
 import useModal from "@/app/stores/modals"
 import MerchandiseIcon from "@/components/MerchandiseIcon"
 import RepairShipForm from "@/components/ships/RepairShipForm"
+import StatTile from "@/components/StatTile"
 import { Button } from "@/components/ui/button"
 import { MERCHANDISE } from "@/constants/merchandise"
 import { useGetPlayer } from "@/hooks/queries/usePlayer"
@@ -26,27 +27,19 @@ export default function FittingsList() {
         const quantity = player.inventory?.[item] ?? 0
 
         return (
-          <div
+          <StatTile
             key={item}
-            className="bg-card flex items-center justify-between gap-2 rounded-lg p-4"
-          >
-            <div>
-              <div className="text-muted-foreground text-sm">
-                {item === "repairKits" ? "Repair kits" : capitalize(item)}
-              </div>
-
-              <div>
-                {quantity}{" "}
-                <span className="ml-1 text-sm font-normal">
-                  {quantity === 1
-                    ? MERCHANDISE[item].singleUnit
-                    : MERCHANDISE[item].unit}
-                </span>
-              </div>
-
-              {item === "repairKits" && (
+            label={item === "repairKits" ? "Repair kits" : capitalize(item)}
+            value={quantity}
+            unit={
+              quantity === 1
+                ? MERCHANDISE[item].singleUnit
+                : MERCHANDISE[item].unit
+            }
+            icon={<MerchandiseIcon item={item} />}
+            actions={
+              item === "repairKits" && (
                 <Button
-                  className="mt-2"
                   variant="secondary"
                   size="xs"
                   disabled={quantity === 0 || !hasDamagedShips}
@@ -60,15 +53,9 @@ export default function FittingsList() {
                 >
                   Use
                 </Button>
-              )}
-            </div>
-
-            <MerchandiseIcon
-              size="lg"
-              item={item}
-              className="text-gold shrink-0"
-            />
-          </div>
+              )
+            }
+          />
         )
       })}
     </div>

@@ -1,6 +1,5 @@
 import Image from "next/image"
 
-import MerchandiseIcon from "@/components/MerchandiseIcon"
 import ShipActions from "@/components/ships/ShipActions"
 import ShipHealthBadge from "@/components/ships/ShipHealthBadge"
 import { Badge } from "@/components/ui/badge"
@@ -24,41 +23,38 @@ export default function ShipCard({
   const shipInfo = SHIP_TYPES[ship.type]
 
   return (
-    <Card className="relative min-w-0 gap-4 p-4">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-3/4 select-none">
+    <Card className="@container min-w-0 gap-0 p-0">
+      <div className="relative aspect-4/3 overflow-hidden select-none @sm:aspect-2/1">
         <Image
           src={`/img/cards/shipyard/${ship.type.toLowerCase()}.png`}
           alt=""
           fill
           sizes="(min-width: 640px) 256px, 100vw"
-          className="object-cover opacity-60"
+          className="object-cover"
         />
-        <div className="from-card/30 via-card/70 to-card absolute inset-0 bg-linear-to-b" />
-      </div>
 
-      <div className="relative flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="border-gold/60 bg-background text-gold flex size-9 shrink-0 items-center justify-center rounded-full border [&_svg]:size-5"
-        >
-          <MerchandiseIcon item={ship.type} />
+        <div className="via-card/70 to-card absolute inset-0 bg-linear-to-b from-transparent to-85%" />
+
+        <span className="bg-background/80 absolute top-3 right-3 rounded-full backdrop-blur-sm">
+          <ShipHealthBadge health={ship.health} />
         </span>
 
-        <div className="min-w-0">
-          <p className="truncate font-serif text-lg font-semibold">
-            {ship.name}
+        <div className="absolute inset-x-4 bottom-3 flex flex-col gap-1">
+          <p className="text-gold text-xs tracking-wide uppercase">
+            {ship.type}
           </p>
-          <p className="text-muted-foreground text-xs">{ship.type}</p>
+
+          <h3 className="text-parchment font-serif text-2xl font-bold wrap-break-word">
+            {ship.name}
+          </h3>
+
+          <p className="text-foreground/80 line-clamp-2 text-xs">
+            {shipInfo.description}
+          </p>
         </div>
       </div>
 
-      <p className="text-muted-foreground relative line-clamp-2 text-xs">
-        {shipInfo.description}
-      </p>
-
-      <div className="relative flex flex-wrap gap-2">
-        <ShipHealthBadge health={ship.health} />
-
+      <div className="flex flex-wrap gap-2 px-4 pt-2">
         <Badge variant="secondary">Cargo {shipInfo.cargoCapacity}</Badge>
 
         <Badge variant="secondary">
@@ -66,7 +62,7 @@ export default function ShipCard({
         </Badge>
       </div>
 
-      <div className="relative">
+      <div className="p-4">
         <ShipActions
           shipId={ship.id}
           shipName={ship.name}

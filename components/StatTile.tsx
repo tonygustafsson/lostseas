@@ -8,6 +8,8 @@ type Props = {
   value: ReactNode
   icon: ReactNode
   unit?: string
+  /** Buttons shown under the value */
+  actions?: ReactNode
   className?: string
 }
 
@@ -16,6 +18,7 @@ export default function StatTile({
   value,
   icon,
   unit,
+  actions,
   className,
 }: Props) {
   return (
@@ -41,6 +44,8 @@ export default function StatTile({
           <span className="text-muted-foreground ml-1 text-sm">{unit}</span>
         )}
       </p>
+
+      {actions && <div className="relative mt-2">{actions}</div>}
     </Card>
   )
 }

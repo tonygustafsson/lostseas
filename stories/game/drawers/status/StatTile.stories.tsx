@@ -3,6 +3,7 @@ import { FaCoins } from "react-icons/fa"
 import { GiProgression } from "react-icons/gi"
 
 import StatTile from "@/components/StatTile"
+import { Button } from "@/components/ui/button"
 
 const meta = {
   title: "game/Drawers/Status/StatTile",
@@ -15,6 +16,7 @@ const meta = {
   },
   argTypes: {
     icon: { control: false },
+    actions: { control: false },
   },
   decorators: [
     (Story) => (
@@ -36,5 +38,18 @@ export const WithoutUnit: Story = {
     value: 1240,
     unit: undefined,
     icon: <GiProgression />,
+  },
+}
+
+export const WithActions: Story = {
+  args: {
+    label: "Repair kits",
+    value: 3,
+    unit: "kits",
+    actions: (
+      <Button variant="secondary" size="xs">
+        Use
+      </Button>
+    ),
   },
 }
